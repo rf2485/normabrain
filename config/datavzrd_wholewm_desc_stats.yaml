@@ -57,6 +57,8 @@ views:
             spec: |
               {
                 "$schema": "https://vega.github.io/schema/vega-lite/v6.json",
+                "width": 100,
+                "height": 100,
                 "mark": "bar",
                 "encoding": {
                   "x": {
