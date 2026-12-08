@@ -31,7 +31,9 @@ else: #create BIDSLayout for each subdirectory of bidspath (which correspond to 
             "data/derivatives/dwi_stats.pickle",
             expand("data/derivatives/{field_strength}/dwi/dki.done", field_strength=field_strength_list),
             expand("data/derivatives/{field_strength}/dwi/dwi_to_freesurfer.done", field_strength=field_strength_list),
+            "data/derivatives/QSM_stats.pickle",
             expand("data/derivatives/{field_strength}/QSM/derivatives/qsmxt/", field_strength=field_strength_list),
+            expand("data/derivatives/{field_strength}/QSM/derivatives/qsmxt/QSM_to_freesurfer.done", field_strength=field_strength_list),
 
 
 include: "rules/B1map.smk"

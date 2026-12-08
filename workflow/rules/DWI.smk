@@ -49,6 +49,17 @@ def get_dwi_AP_phase_mif(wildcards):
     dwi_AP_phase = sorted(glob.glob(f'data/derivatives/{wildcards.field_strength}/dwi/sub-{wildcards.subject}/ses-{wildcards.session}/acq-DWI{wildcards.dwi_params}/sub-{wildcards.subject}_ses-{wildcards.session}_acq-DWI{wildcards.dwi_params}_dir-AP_part-phase_dwi.mif'))
     return dwi_AP_phase
 
+def get_dwi_acquisitions(field_strength, subject, session):
+    """Return complete DWI acquisition labels, including reconstruction."""
+    pattern = (
+        f"data/rawdata/bids/{field_strength}/sub-{subject}/ses-{session}/dwi/"
+        f"sub-{subject}_ses-{session}_acq-*_dir-*_dwi.nii.gz"
+    )
+    return sorted({
+        Path(path).name.split("_acq-", 1)[1].split("_dir-", 1)[0]
+        for path in glob.glob(pattern)
+    })
+
 def aggregate_dki(wildcards):
     "Return list of expected DKI output folders given raw BIDS files."
     layout=layout_dict[wildcards.field_strength]
@@ -57,7 +68,8 @@ def aggregate_dki(wildcards):
     for subject in subjectlist:
         sessionlist = layout.get_session(suffix="dwi", subject=subject)
         for session in sessionlist:
-            dwi_acqlist = layout.get_acquisition(suffix="dwi", subject=subject, session=session)
+            dwi_acqlist = get_dwi_acquisitions(
+                wildcards.field_strength, subject, session)
             for dwi in dwi_acqlist:
                 # dwi = dwi.replace("dwi", "").replace("18iso", "").replace("2shb2ktra", "").replace("PA", "").replace("b0tra", "").replace("AP", "").replace("3shb3ktra", "").replace("pha", "")
                 dki_list.append("data/derivatives/{field_strength}/dwi/sub-" + subject + "/ses-" + session + "/acq-DWI" + dwi + "/dki/")

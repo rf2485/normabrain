@@ -82,15 +82,60 @@ rule view_ihmt_stats_datavzrd:
             "v9.16.0/utils/datavzrd"
 
 
-rule brainsmash_withinsubject:
+rule brainsmash_mask_withinsubject:
     input:
-        "data/derivatives/3T/MP2RAGE_R1map_b1corr_coreg.done"
+        aparc_aseg = aparc_aseg_first_acq_freesurfer,
     output:
-        "data/derivatives/brainsmash_pearson.csv"
+        mask = "data/derivatives/{field_strength}/brainsmash/sub-{subject}/ses-{session}/{ROI}/mask.nii.gz",
+        coordinates = "data/derivatives/{field_strength}/brainsmash/sub-{subject}/ses-{session}/{ROI}/coordinates.txt",
+        distmat = "data/derivatives/{field_strength}/brainsmash/sub-{subject}/ses-{session}/{ROI}/distmat.npy",
+        index = "data/derivatives/{field_strength}/brainsmash/sub-{subject}/ses-{session}/{ROI}/index.npy",
     conda:
         "../envs/stats_plots.yaml"
     log:
-        "logs/brainsmash_pearson.py.ipynb"
+        "logs/{field_strength}/brainsmash/sub-{subject}/ses-{session}/{ROI}/coord_dist_extraction.py.ipynb"
     notebook:
-        "../notebooks/brainsmash.py.ipynb"
+        "../notebooks/brainsmash_mask_memmap.py.ipynb"
+
+rule brainsmash_withinsubject:
+    input:
+        mask = "data/derivatives/{field_strength}/brainsmash/sub-{subject}/ses-{session}/{ROI}/mask.nii.gz",
+        coordinates = "data/derivatives/{field_strength}/brainsmash/sub-{subject}/ses-{session}/{ROI}/coordinates.txt",
+        distmat = "data/derivatives/{field_strength}/brainsmash/sub-{subject}/ses-{session}/{ROI}/distmat.npy",
+        index = "data/derivatives/{field_strength}/brainsmash/sub-{subject}/ses-{session}/{ROI}/index.npy",
+        mp2rage = "data/derivatives/{field_strength}/MP2RAGE_R1map_b1corr_coreg.done",
+        ihmt = "data/derivatives/{field_strength}/ihmt/ihmt_to_freesurfer.done",
+        qMT = "data/derivatives/{field_strength}/qMT/qMT_to_freesurfer.done",
+        dwi = "data/derivatives/{field_strength}/dwi/dwi_to_freesurfer.done",
+        qsm = "data/derivatives/{field_strength}/QSM/derivatives/qsmxt/QSM_to_freesurfer.done",
+    output:
+        "data/derivatives/{field_strength}/brainsmash/sub-{subject}/ses-{session}/{ROI}/pairwise_corr_heatmap.png",
+    conda:
+        "../envs/stats_plots.yaml"
+    log:
+        "logs/{field_strength}/brainsmash/sub-{subject}/ses-{session}/{ROI}/brainsmash_withinsubject_pairwise_corr.py.ipynb"
+    notebook:
+        "../notebooks/brainsmash_withinsubject.py.ipynb"
+
+# rule brainsmash_withinsubject:
+#     input:
+#         R1map_b1corr = "data/derivatives/{field_strength}/MP2RAGE/sub-{subject}/ses-{session}/acq-{mp2rage_params}/coreg/sub-{subject}_ses-{session}_acq-{mp2rage_params}_R1map_b1corr_coreg.nii.gz",
+#         aparc_aseg = "data/derivatives/{field_strength}/freesurfer/sub-{subject}_ses-{session}_acq-{mp2rage_params}/mri/aparc+aseg.nii.gz",
+#         qMT_to_FS_done = "data/derivatives/{field_strength}/qMT/sub-{subject}/ses-{session}/acq-{qMT_params}/reg2MP2RAGE/sub-{subject}_ses-{session}_acq-{qMT_params}_applyreg2FS{mp2rage_params}.done",
+#         dwi_to_FS_done = "data/derivatives/{field_strength}/dwi/sub-{subject}/ses-{session}/acq-DWI{dwi_params}/reg2MP2RAGE/sub-{subject}_ses-{session}_acq-DWI{dwi_params}_applyreg2FS{mp2rage_params}.done",
+#         ihmt_to_FS_done = "data/derivatives/{field_strength}/ihmt/sub-{subject}/ses-{session}/acq-{ihmt_params}/reg2MP2RAGE/sub-{subject}_ses-{session}_acq-{ihmt_params}_applyreg2FS{mp2rage_params}.done",
+#         qsm_to_FS_done = "data/derivatives/{field_strength}/QSM/derivatives/qsmxt/sub-{subject}/ses-{session}/anat/reg2MP2RAGE/sub-{subject}_ses-{session}_acq-{qMT_params}_applyreg2FS{mp2rage_params}.done",
+#         # "data/derivatives/3T/MP2RAGE_R1map_b1corr_coreg.done"
+#     output:
+#         coordinates_cc_anterior = "data/derivatives/{field_strength}/brainsmash/sub-{subject}/ses-{session}/cc_anterior/sub-{subject}_ses-{session}_coordinates_cc_anterior.txt",
+#         coordinates_caudate = "data/derivatives/{field_strength}/brainsmash/sub-{subject}/ses-{session}/caudate/sub-{subject}_ses-{session}_coordinates_caudate.txt",
+#         mp2rage_r1_cc_anterior = "data/derivatives/{field_strength}/brainsmash/sub-{subject}/ses-{session}/cc_anterior/sub-{subject}_ses-{session}_acq-{mp2rage_params}_R1map_b1corr_cc_anterior.txt",
+#         mp2rage_r1_caudate = "data/derivatives/{field_strength}/brainsmash/sub-{subject}/ses-{session}/caudate/sub-{subject}_ses-{session}_acq-{mp2rage_params}_R1map_b1corr_caudate.txt",
+#         # "data/derivatives/brainsmash_pearson.csv"
+#     conda:
+#         "../envs/stats_plots.yaml"
+#     log:
+#         "logs/brainsmash_pearson.py.ipynb"
+#     notebook:
+#         "../notebooks/brainsmash.py.ipynb"
     

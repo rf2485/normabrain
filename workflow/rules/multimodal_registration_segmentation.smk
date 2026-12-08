@@ -118,7 +118,8 @@ def dwi_to_freesurfer(wildcards):
         sessionlist_dwi = layout.get_session(suffix="dwi", subject=subject)
         sessionlist = list(set(sessionlist_mp2rage) & (set(sessionlist_tb1tfl) | set(sessionlist_tb1rfm)) & set(sessionlist_dwi))
         for session in sessionlist:
-            dwi_acqlist = layout.get_acquisition(suffix="dwi", subject=subject, session=session)
+            dwi_acqlist = get_dwi_acquisitions(
+                wildcards.field_strength, subject, session)
             mp2rage_first_acq=get_mp2rage_acquisitions(
                 wildcards.field_strength, subject, session)[0]
             for dwi in dwi_acqlist:
@@ -248,7 +249,8 @@ def dwi_statslist(wildcards):
         sessionlist_dwi = layout.get_session(suffix="dwi", subject=subject)
         sessionlist = list(set(sessionlist_mp2rage) & (set(sessionlist_tb1tfl) | set(sessionlist_tb1rfm)) & set(sessionlist_dwi))
         for session in sessionlist:
-            acqlist = layout.get_acquisition(suffix="dwi", subject=subject, session=session)
+            acqlist = get_dwi_acquisitions(
+                wildcards.field_strength, subject, session)
             for acq in acqlist:
                 statslist.append("data/derivatives/" + wildcards.field_strength + "/dwi/sub-" + subject + "/ses-" + session + "/acq-DWI" + acq + "/sub-" + subject + "_ses-" + session + "_acq-DWI" + acq + "_stats.pickle")
     return sorted(statslist)
@@ -291,7 +293,7 @@ rule apply_reg_ihmt_to_freesurfer_bbregister:
         acqdir="data/derivatives/{field_strength}/ihmt/sub-{subject}/ses-{session}/acq-{ihmt_params}/",
         subject="sub-{subject}_ses-{session}_acq-{ihmt_params}"
     output:
-        temp("data/derivatives/{field_strength}/ihmt/sub-{subject}/ses-{session}/acq-{ihmt_params}/reg2MP2RAGE/sub-{subject}_ses-{session}_acq-{ihmt_params}_applyreg2FS{mp2rage_params}.done")
+        "data/derivatives/{field_strength}/ihmt/sub-{subject}/ses-{session}/acq-{ihmt_params}/reg2MP2RAGE/sub-{subject}_ses-{session}_acq-{ihmt_params}_applyreg2FS{mp2rage_params}.done"
     resources:
         mem_mb=1500
     threads: 1
@@ -604,7 +606,7 @@ rule apply_reg_qMT_to_freesurfer_bbregister:
         acqdir="data/derivatives/{field_strength}/qMT/sub-{subject}/ses-{session}/acq-{qMT_params}/",
         subject="sub-{subject}_ses-{session}_acq-{qMT_params}"
     output:
-        temp("data/derivatives/{field_strength}/qMT/sub-{subject}/ses-{session}/acq-{qMT_params}/reg2MP2RAGE/sub-{subject}_ses-{session}_acq-{qMT_params}_applyreg2FS{mp2rage_params}.done")
+        "data/derivatives/{field_strength}/qMT/sub-{subject}/ses-{session}/acq-{qMT_params}/reg2MP2RAGE/sub-{subject}_ses-{session}_acq-{qMT_params}_applyreg2FS{mp2rage_params}.done"
     resources:
         mem_mb=1500
     threads: 1
@@ -640,7 +642,7 @@ rule apply_reg_QSM_to_freesurfer_bbregister:
         anatdir="data/derivatives/{field_strength}/QSM/derivatives/qsmxt/sub-{subject}/ses-{session}/anat",
         subject="sub-{subject}_ses-{session}_acq-{qMT_params}"
     output:
-        temp("data/derivatives/{field_strength}/QSM/derivatives/qsmxt/sub-{subject}/ses-{session}/anat/reg2MP2RAGE/sub-{subject}_ses-{session}_acq-{qMT_params}_applyreg2FS{mp2rage_params}.done")
+        "data/derivatives/{field_strength}/QSM/derivatives/qsmxt/sub-{subject}/ses-{session}/anat/reg2MP2RAGE/sub-{subject}_ses-{session}_acq-{qMT_params}_applyreg2FS{mp2rage_params}.done"
     resources:
         mem_mb=1500
     threads: 1
@@ -1123,7 +1125,7 @@ rule apply_reg_dwi_to_freesurfer_bbregister:
         acqdir="data/derivatives/{field_strength}/dwi/sub-{subject}/ses-{session}/acq-DWI{dwi_params}/",
         subject="sub-{subject}_ses-{session}_acq-DWI{dwi_params}"
     output:
-        temp("data/derivatives/{field_strength}/dwi/sub-{subject}/ses-{session}/acq-DWI{dwi_params}/reg2MP2RAGE/sub-{subject}_ses-{session}_acq-DWI{dwi_params}_applyreg2FS{mp2rage_params}.done")
+        "data/derivatives/{field_strength}/dwi/sub-{subject}/ses-{session}/acq-DWI{dwi_params}/reg2MP2RAGE/sub-{subject}_ses-{session}_acq-DWI{dwi_params}_applyreg2FS{mp2rage_params}.done"
     resources:
         mem_mb=1500
     threads: 1
